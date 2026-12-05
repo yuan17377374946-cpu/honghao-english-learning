@@ -158,7 +158,8 @@ function pulleyReadout(m,phase,highlights){
     label(579,194,phase==="ready"?"拉力待测":reading(m.tension,"N"),{size:22,color:warm})+
     label(579,227,"重物上升 "+cm(m.raised),{size:17})+
     label(579,257,"绳端移动 "+cm(m.traveled),{size:17,color:aqua})+
-    (highlights?label(579,285,"高亮 "+m.segments+" 段承重绳",{size:16,color:aqua}):"");
+    (m.pulleyWeight?label(579,285,"动滑轮重 "+reading(m.pulleyWeight,"N"),{size:16,color:aqua}):
+      highlights?label(579,285,"高亮 "+m.segments+" 段承重绳",{size:16,color:aqua}):"");
 }
 
 function singleRig(m){
@@ -196,6 +197,7 @@ function blockRig(m,highlights){
     wheel(fx,fy,R,m.t*-1.7)+wheel(cx,y,R,m.t*1.7)+fixed+
     p(route,"none",rope,'stroke-width="4" stroke-linecap="round"')+support+
     weight(cx,y+44,m.load)+e(tail,end,6,6,aqua)+
+    (m.pulleyWeight?label(cx-61,y+25,m.pulleyWeight+" N",{size:14,color:aqua}):"")+
     l(tail+11,start,tail+77,start,"#a0bfc78c",1.1,'stroke-dasharray="4 5"')+
     l(tail+11,end,tail+77,end,aqua,1.4)+arrow(tail+45,end,tail+45,end+(onTop?31:-31),aqua)+
     label(219,341,onTop?"绳头固定在上方支架":"绳头固定在动滑轮架",{size:18})+

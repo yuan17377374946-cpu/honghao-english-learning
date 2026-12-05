@@ -1,0 +1,7 @@
+.thermal-bench .measurement-scene > svg { display: block; width: 100%; height: auto; aspect-ratio: auto; }
+.thermal-bench .measurement-scene svg text { font-family: inherit; font-weight: 670; }
+.thermal-controls { display: grid; gap: 8px; }
+.thermal-controls > button { width: 100%; }
+.thermal-controls > button:disabled { opacity: .72; }
+.thermal-status { min-height: 2em; font-size: .93rem; }
+.stroke-keys { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
