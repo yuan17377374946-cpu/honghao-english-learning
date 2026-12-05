@@ -145,3 +145,41 @@ const caseArt = {
   harbor: "西岸灯塔与雨中的码头",
   theatre: "雨街剧院门口"
 };
+
+const missingFiles = [
+  ["封存的蓝图","museum",0,["river plan","Lina","seal","8:20","8:15","5","east desk"],
+    ["garden plan","Leo","stamp","9:30","9:20","4","upper desk"]],
+  ["道具箱交接","theatre",1,["costume box","Iris","star","7:05","7:00","3","stage desk"],
+    ["light kit","Milo","ticket","8:50","8:42","6","rear desk"]],
+  ["渡口遗失包","harbor",2,["supply bag","Nia","tag","6:40","6:34","7","harbor desk"],
+    ["parcel of ropes","Tess","card","9:15","9:13","5","pier desk"]],
+  ["末站录音带","station",3,["tape box","Sam","label","10:20","10:20","2","station desk"],
+    ["station film","Ava","mark","9:50","9:35","9","north desk"]],
+];
+
+function deskCase([title,art,position,main,review],variant) {
+  const [object,person,sign,close,left,walk,desk] = variant ? review : main;
+  const minutes = time => Number(time.split(':')[0])*60 + Number(time.split(':')[1]);
+  const late = minutes(left)+Number(walk)>=minutes(close);
+  const entries = [
+    ['record','The signed list says the '+object+' was handed in at the '+desk+'.'],
+    ['rule','Only an item carrying the '+sign+' can go into locked storage.'],
+    ['item','The clerk checked the '+object+'. It carried the '+sign+'.'],
+    ['shut','The '+desk+' closes at '+close+' p.m. sharp.'],
+    ['leave',person+' left the square at '+left+' p.m.'],
+    ['walk','The walk from the square to the '+desk+' takes exactly '+walk+' minutes.'],
+    ['rumour','Before dinner, a visitor guessed the '+object+' was still at the square.'],
+  ];
+  const offset=(position+Number(variant)*3)%entries.length;
+  const ordered=entries.slice(offset).concat(entries.slice(0,offset));
+  const evidence=keys=>keys.map(key=>ordered.findIndex(entry=>entry[0]===key)+1);
+  const tasks=[
+    ['The '+object+' reached the '+desk+'.',evidence(['record']),'找已经签字确认的交接记录。','签字记录说明这件物品已经交到指定地点。'],
+    ['The '+object+' meets the rule for locked storage.',evidence(['rule','item']),'把入库规则和实物上的标记对照。','一条说明入库规则，另一条说明这件物品带着要求的标记。'],
+    [person+(late?' could not reach ':' could reach ')+'the '+desk+' before it closed.',
+      evidence(['shut','leave','walk']),'分别找关门时间、出发时间和步行时长。','把出发时间加上路程时间，再和关门时刻比较。'],
+  ];
+  return {title,art,place:'交接记录室',lines:ordered.map(e=>e[1]),tasks};
+}
+
+dossiers.push(...missingFiles.map(row=>deskCase(row,false)));

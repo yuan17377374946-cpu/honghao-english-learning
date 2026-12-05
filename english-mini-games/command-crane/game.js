@@ -9,7 +9,11 @@ const freshRun = (size) => ({ slots: Array(size).fill(null), hint: false, helped
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    if (saved && yards[saved.yard] && saved.runs?.length === yards.length && saved.pending) return saved;
+    if (saved && yards[saved.yard] && Array.isArray(saved.runs) &&
+        (saved.runs.length === 4 || saved.runs.length === yards.length) && saved.pending) {
+      while (saved.runs.length < yards.length) saved.runs.push({index:0,draft:null});
+      return saved;
+    }
   } catch {
     // The game remains playable when a browser blocks the storage.
   }
@@ -46,9 +50,10 @@ function current() {
   const offset = reviewing ? run.queue[run.index] : [state.yard, run.index];
   if (!offset) return null;
   const [group, index] = offset;
-  const order = orders[group][index];
+  const order = reviewing && group === 4 && repairOrders[index]
+    ? correctedOrder(4,...repairOrders[index][1]) : orders[group][index];
   if (!order) return null;
-  run.draft ??= freshRun(order.tokens.length);
+  run.draft ??= freshRun(order.answers[0].length);
   return { group, index, order, draft: run.draft, run };
 }
 
@@ -319,7 +324,7 @@ function end() {
   $("order-title").textContent = reviewing ? (state.review ? "这轮调度结束" : "重新排一遍") : "本站指令完成";
   const copy = element("p", "finish-copy", reviewing
     ? (state.review ? `独立完成 ${state.review.clean} 条。还有 ${due()} 条待回练。` : `答错或看过提示的指令可重新吊装。当前有 ${due()} 条。`)
-    : "六条指令都发出去了。");
+    : "本站的 " + orders[state.yard].length + " 条指令都发出去了。");
   const actions = element("div", "finish-actions");
   if (reviewing) {
     if (due()) actions.append(button(`回练 ${due()} 条`, "primary", startReview));
@@ -340,6 +345,7 @@ function render() {
   $("controls").hidden = !turn;
   $("hint").hidden = !turn;
   $("finish").hidden = Boolean(turn);
+  if(!turn)$("spares-note").hidden = true;
   resetStage(turn?.order, Boolean(turn?.draft.solved));
   if (!turn) {
     $("clue").hidden = true;
@@ -351,6 +357,7 @@ function render() {
     ? `回练 · ${run.index + 1} / ${run.queue.length}`
     : `${index + 1} / ${orders[group].length} · ${yards[group].focus}`;
   $("order-title").textContent = order.prompt;
+  $("spares-note").hidden = group !== 4;
   if (draft.solved) feedback = { kind: "right", text: "指令已执行。" };
   else if (draft.wrong) feedback = { kind: "wrong", text: "从标出的词块开始，重新检查语序。" };
   else feedback = null;
@@ -394,7 +401,7 @@ function sendCommand(event) {
     draft.wrong = true;
     draft.helped = true;
     state.pending[orderKey(turn)] = true;
-    feedback = { kind: "wrong", text: "从标出的词块开始，重新检查语序。" };
+    feedback = { kind: "wrong", text: turn.group === 4 ? "从标出的词块开始，再检查语序和多余的词。" : "从标出的词块开始，重新检查语序。" };
     refreshHeading(turn);
     renderWords(turn);
     updateButtons(turn);

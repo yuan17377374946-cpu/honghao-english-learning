@@ -738,4 +738,97 @@ window.addEventListener("pagehide", () => {
   stopVoice();
   cancelPlayback();
 });
+const pickups = state.pickups ??= { index: 0, review: false, main: {}, retakes: {}, due: {} };
+
+function pickupContext() {
+  const { index, review } = pickups;
+  const [movie, target, line, retake, reform] = pickUpShots[index];
+  const records = review ? pickups.retakes : pickups.main;
+  const draft = records[index] ??= { choice: null, wrong: false, helped: false, done: false };
+  return { movie, target: review ? retake : target, line: review ? reform : line, draft };
+}
+
+function pickupRender() {
+  const { movie, target, line, draft } = pickupContext();
+  const { index, review } = pickups;
+  const due = Object.keys(pickups.due);
+  $("pickup-count").textContent = (review ? "换线索回练" : "补拍 " + (index + 1) + " / " + pickUpShots.length) + " · " + films[movie].title;
+  $("pickup-direction").textContent = line;
+  const order = draft.done ? frames : shuffle(frames, "pickup:" + index + ":" + review);
+  $("pickup-frames").replaceChildren(...order.map(shot => {
+    const tile = button("", "outline pickup-frame", () => {
+      draft.choice = shot;
+      draft.wrong = false;
+      pickupRender();
+      $("pickup-frames").querySelector('[data-shot="' + shot + '"]').focus({preventScroll:true});
+    });
+    tile.dataset.shot = shot;
+    tile.append(art(movie, shot));
+    tile.setAttribute("aria-pressed", String(draft.choice === shot));
+    tile.disabled = draft.done;
+    if (draft.done && shot === target) {
+      tile.classList.add("is-spliced");
+      tile.append(node("span", "", "已接回"));
+    }
+    return tile;
+  }));
+  $("pickup-splice").hidden = draft.done;
+  $("pickup-splice").disabled = draft.choice === null;
+  $("pickup-next").hidden = !draft.done;
+  $("pickup-review").hidden = !due.length && !review;
+  $("pickup-review").textContent = review ? "回到补拍" : "错题回练 " + due.length;
+  $("pickup-status").textContent = draft.done
+    ? review && !draft.helped ? "这幕接对了，已移出回练。" : "缺失的镜头接回胶片了。四格现在按故事顺序排列。"
+    : draft.wrong ? "这格和导演说的时间不一致。对照 before、after 或 already 再选。" : "读导演的指令，选该接回的一个镜头。";
+  $("pickup-status").dataset.state = draft.wrong ? "wrong" : draft.done ? "good" : "";
+  save();
+}
+
+$("pickup-open").addEventListener("click", () => {
+  cancelPlayback();
+  stopVoice();
+  pickupRender();
+  $("pickup").showModal();
+});
+$("pickup-splice").addEventListener("click", () => {
+  const { target, draft } = pickupContext();
+  if (draft.done || draft.choice === null) return;
+  draft.done = draft.choice === target;
+  draft.wrong = !draft.done;
+  if (draft.wrong) {
+    draft.helped = true;
+    pickups.due[pickups.index] = true;
+  } else if (pickups.review && !draft.helped) delete pickups.due[pickups.index];
+  pickupRender();
+  if (draft.done) $("pickup-next").focus();
+});
+$("pickup-next").addEventListener("click", () => {
+  if (pickups.review) {
+    const previous = pickups.index;
+    const next = Object.keys(pickups.due).find(id => Number(id) !== previous);
+    if (next === undefined) {
+      pickups.review = false;
+      pickups.index = pickups.resume;
+    } else {
+      pickups.index = Number(next);
+      delete pickups.retakes[next];
+    }
+  } else pickups.index = (pickups.index + 1) % pickUpShots.length;
+  pickupRender();
+});
+$("pickup-review").addEventListener("click", () => {
+  if (pickups.review) {
+    pickups.review = false;
+    pickups.index = pickups.resume;
+  } else {
+    const first = Object.keys(pickups.due)[0];
+    if (first === undefined) return;
+    pickups.resume = pickups.index;
+    pickups.index = Number(first);
+    delete pickups.retakes[first];
+    pickups.review = true;
+  }
+  pickupRender();
+});
+
 render();

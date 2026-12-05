@@ -7,7 +7,11 @@ const newCheck = () => ({ picked: [], hint: false, helped: false, graded: false,
 function readState() {
   try {
     const state = JSON.parse(localStorage.getItem(saveKey));
-    if (state && dossiers[state.file] && state.cases?.length === dossiers.length && state.pending) return state;
+    if (state && dossiers[state.file] && Array.isArray(state.cases) &&
+        (state.cases.length === 8 || state.cases.length === dossiers.length) && state.pending) {
+      while (state.cases.length < dossiers.length) state.cases.push({next:0,check:null});
+      return state;
+    }
   } catch {
     // The files can still be investigated without persistent storage.
   }
@@ -36,7 +40,7 @@ function active() {
   const record = reviewing ? session.queue[session.next] : [state.file, session.next];
   if (!record) return null;
   const [file, task] = record;
-  const dossier = dossiers[file];
+  const dossier = reviewing && file >= 8 ? deskCase(missingFiles[file - 8],true) : dossiers[file];
   if (!dossier.tasks[task]) return null;
   session.check ??= newCheck();
   return { file, task, dossier, question: dossier.tasks[task], check: session.check, session };
@@ -211,7 +215,7 @@ function render() {
     : `待证结论 ${task + 1} / ${dossier.tasks.length}`;
   $("claim").lang = "en";
   $("claim").textContent = question[0];
-  $("direction").textContent = question[1].length === 1 ? "点原文，夹出能证明结论的一条。" : "点原文，夹出两条能一起证明结论的线索。";
+  $("direction").textContent = question[1].length === 1 ? "点原文，夹出能证明结论的一条。" : "点原文，夹出 " + question[1].length + " 条能一起证明结论的线索。";
   drawSources(turn);
   renderClips(turn);
   showHint(turn);

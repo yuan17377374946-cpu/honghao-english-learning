@@ -128,3 +128,18 @@ const films = [
     starters: ["For the next photo, …", "Max laughed and said, “…”", "To their surprise, …"]
   }
 ];
+
+const pickUpShots = [
+  [0,1,"A gust hit the kite. Cut to the problem, before anyone went to help.",2,"The kite was already stuck. Show the moment a friend tried to reach it."],
+  [0,3,"The problem is over. Show Nia holding the kite again.",0,"Show Nia's kite before it came anywhere near the branch."],
+  [1,2,"Zed's umbrella was open. Show the puppy getting out of the rain before the bus arrived.",3,"The puppy was dry under the umbrella. Show what arrived next."],
+  [1,0,"Show the stop before the first drops fell. The umbrella was still folded.",1,"Rain had just started. Show Zed opening the umbrella."],
+  [2,1,"The bowl was empty a moment ago. Show the popcorn coming out of the machine.",2,"The machine had finished popping. Show the full bowl before the snack was shared."],
+  [2,3,"Find the shot in which Lumi finally gets some popcorn.",0,"Show the empty bowl in place before Yip turned the handle."],
+  [3,0,"Show Bo setting up the tent before the shadow appeared.",2,"The shadow had already appeared. Show what was actually beside the light."],
+  [3,1,"Show Bo noticing the large shadow on the tent.",3,"Choose the end of the scene, after they knew what made the shadow."],
+  [4,1,"One of the oranges left the table. Show it falling, before Dot went after it.",2,"The orange had already rolled away. Show where it stopped."],
+  [4,3,"The orange is back where it started. Choose the final shot.",0,"Show three oranges together before one of them rolled away."],
+  [5,2,"Ana and Max had already put on their hats. Show what flew into the picture.",3,"The photo has been taken. Show the friends looking at the result."],
+  [5,0,"Find the shot before the friends posed. The camera was being set up.",1,"The camera was ready. Show the friends getting into position in their hats."],
+];

@@ -124,6 +124,7 @@ function renderStamps(job,record){
 
 function detail(job,record){
   const target=job.targets[record.step];
+  if(job.item.form)return '先读日志，拨到这件事所属的时刻，再把原句改成完整的'+(job.item.form==='ask'?'英文问句。':'英文否定句。');
   if(job.full)return '把同一件事说三遍。现在拨到 '+moments[target].english+'（'+moments[target].chinese+'），写一句完整英文。';
   if(job.level===1)return '读下面的英文情境，先判断这件事在哪个时刻，再改动词。';
   return '把时间拨到 '+moments[target].english+'（'+moments[target].chinese+'），再改下面的动词部分。';
@@ -140,15 +141,15 @@ function showFeedback(job,record){
     const tail=state.current.review&&record.done
       ? record.hadMistake||record.usedHint?' 这项还留在回练里。':' 独立完成，已从回练移出。'
       :'';
-    feedback((record.done&&job.full?'三个时刻都接通了。 ':'')+ruleFor(job.item,target)+tail,'good');
+    feedback((record.done&&job.targets.length>1?'三个时刻都接通了。 ':'')+ruleFor(job.item,target)+tail,'good');
   } else if(record.issue==='time'){
-    const correction=job.level===1?'再读情境，找出动作已经结束、正在发生，还是还没开始。'
+    const correction=(job.level===1||job.item.form)?'再读情境，找出动作已经结束、正在发生，还是还没开始。'
       :'先把时间拨到 '+moments[target].english+'，再核对句子。';
     feedback('传送门现在停在'+moments[record.point].chinese+'。'+correction,'wrong');
   } else if(record.issue==='grammar'){
     feedback(diagnose(draft,job.item,target,job.full),'wrong');
   } else {
-    feedback(job.full?'写完整句子。可以加上和所选时刻一致的时间词。':'先拨时间，再改空格里的动词。');
+    feedback(job.item.form?'判断时刻后，写下要求的句型。':job.full?'写完整句子。可以加上和所选时刻一致的时间词。':'先拨时间，再改空格里的动词。');
   }
   $('answer').setAttribute('aria-invalid',String(record.issue==='grammar'));
 }

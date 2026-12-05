@@ -75,6 +75,62 @@ function sentence(entry, row) {
   if (parts.at(-1) === "please" && parts.length > 1) {
     parts[parts.length - 2] += ",";
   }
+  const splitAction = parts[0] === "don't" || parts[0] === "please" && parts[1] === "don't"
+    ? parts.findIndex((part,index)=>index>1&&["stop","bring"].includes(part))
+    : parts.findIndex((part,index)=>index>1&&part==="keep");
+  if(entry.group===4&&splitAction>1){
+    parts[splitAction-1]+=".";
+    parts[splitAction]=parts[splitAction][0].toUpperCase()+parts[splitAction].slice(1);
+  }
   const text = parts.join(" ");
   return text ? text[0].toUpperCase() + text.slice(1) + entry.mark : "";
 }
+
+yards.push({name:"错令返工站",art:"terminal",color:"#76485e",focus:"弃掉多余词块 · 场景指令"});
+
+function correctedOrder(group,prompt,words,spares,actions,hint,options) {
+  const entry=command(group,prompt,words,actions,hint,options);
+  entry.tokens.push(...spares.split("|"));
+  return entry;
+}
+
+const repairOrders = [
+  [
+    ["把木箱运到这里，别运地图。","bring|the box|here|instead of|the map","at|open",["box"],"instead of 后面接被替换的物品。",{}],
+    ["把地图带到这里，别运木箱。","bring|the map|here|instead of|the box","there|close",["map"],"instead of 后面是这次不用送的东西。",{}],
+  ],[
+    ["不要关掉灯，先让车停下。","don't|turn off|the light|stop|the cart|first","on|move",["stop","keep-light"],"don't 放在 turn off 前。first 放在第二句末尾，指出停下是当前要做的事。",{starts:{light:true,cart:72},note:"保持灯亮"}],
+    ["不要打开闸门，先把地图带来。","don't|open|the gate|bring|the map|first","raise|their",["map","keep-gate"],"不要做的动作跟在 don't 后面。",{starts:{gate:false},note:"保持闸门关闭"}],
+  ],[
+    ["先放下桥板，然后移动货车。","first|lower|the bridge deck|then|move|the cart","raise|under",["lower","move"],"first 引出先做的事，then 引出接下来的动作。",{starts:{bridge:false}}],
+    ["先打开闸门，然后运来木箱。","first|open|the gate|then|bring|the box|here","close|under",["open","box"],"先后动作之间用 then 接起来。",{starts:{gate:false}}],
+  ],[
+    ["请等绿灯，再开动货车。","please|wait for|the green light|then|move|the cart","wait to|stop",["wait","light","move"],"wait for 后接等待的事物，then 后写开动车。",{starts:{light:false}}],
+    ["请放下桥板，再等绿灯。","please|lower|the bridge deck|then|wait for|the green light","raise|before",["lower","wait","light"],"lower 是放下，raise 是抬起。",{starts:{bridge:false,light:false}}],
+  ],[
+    ["你能把地图给我看吗？用 Could 开头。","could|you|show|me|the map","shows|to",["map"],"Could you 后接动词原形。show me the map 可以直接说。",{question:true}],
+    ["你能把木箱带给我吗？用 Can 开头。","can|you|bring|me|the box","brings|for",["box"],"Can you 后接 bring 原形。",{question:true}],
+  ],[
+    ["只运木箱，保持闸门关闭。","bring|only|the box|keep|the gate|closed","open|the map",["box","keep-gate"],"only 放在 the box 前，说明只运这一样。",{starts:{gate:false},note:"保持闸门关闭"}],
+    ["只带地图，保持灯亮。","bring|only|the map|keep|the light|on","off|the box",["map","keep-light"],"keep 后面接要保持的对象和状态。",{starts:{light:true},note:"保持灯亮"}],
+  ],[
+    ["先让车停下，再关掉灯。","first|stop|the cart|then|turn off|the light","turn on|move",["stop","dark"],"first 和 then 标出两个动作的顺序。",{starts:{cart:63,light:true}}],
+    ["先将车停下，再抬起桥板。","first|stop|the cart|then|raise|the bridge deck","lower|under",["stop","rise"],"抬起是 raise。停止货车的动作在 first 后面。",{starts:{cart:78,bridge:true}}],
+  ],[
+    ["把地图送到这里，别送木箱。用 Please 开头。","please|send|the map|here|instead of|the box","there|down",["map"],"here 是送到这里。instead of 后面写被替换的物品。",{}],
+    ["把木箱送到这里，别送地图。用 Please 开头。","please|send|the box|here|instead of|the map","out|up",["box"],"这次选木箱。instead of 后面放不送的物品。",{}],
+  ],[
+    ["打开闸门，保持灯亮。","open|the gate|keep|the light|on","off|close",["open","keep-light"],"keep the light on 表示让灯继续亮着。",{starts:{gate:false,light:true},note:"保持灯亮"}],
+    ["关掉灯，保持桥板放下。","turn off|the light|keep|the bridge deck|down","up|turn on",["dark","keep-bridge"],"keep the bridge deck down 表示桥板保持放下。",{starts:{bridge:true,light:true},note:"桥板保持放下"}],
+  ],[
+    ["请不要移动箱子，拿地图来。","please|don't|move|the box|bring|the map|here","there|moving",["map"],"don't move 是否定指令，后半句才是要做的事。",{}],
+    ["请不要移动货车，拿木箱来。","please|don't|move|the cart|bring|the box|here","out|moving",["keep-cart","box"],"don't 后面用原形。拿来用 bring … here。",{note:"货车保持原位"}],
+  ],[
+    ["能请你把桥板放下吗？用 Could 开头。","could|you|lower|the bridge deck|please","lowers|raising",["lower"],"Could you 后面接 lower 原形。",{starts:{bridge:false},question:true}],
+    ["你能把红色闸门关上吗？用 Can 开头。","can|you|close|the red gate|please","closes|opening",["close"],"Can you 后面接 close 原形。",{starts:{gate:true},question:true}],
+  ],[
+    ["先把闸门关好，然后带木箱来。","first|close|the gate|then|bring|the box|here","open|behind",["close","box"],"然后用 then，重读两个动作是否排在原来的顺序。",{starts:{gate:true}}],
+    ["先把桥板放下，然后把地图带来。","first|lower|the bridge deck|then|bring|the map|here","raise|above",["lower","map"],"lower 在第一步，bring 在 then 后面。",{starts:{bridge:false}}],
+  ],
+];
+orders.push(repairOrders.map(pair=>correctedOrder(4,...pair[0])));

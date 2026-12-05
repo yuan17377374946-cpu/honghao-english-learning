@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#173d37">
   <meta name="description" content="读英文施工单，在体素地图上铺桥，让小车过河。">
   <title>方块桥梁队 · 小学英语小游戏</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="missions.js" defer></script>
-  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=gameplay-31-40">
+  <script src="missions.js?v=gameplay-31-40" defer></script>
+  <script src="game.js?v=gameplay-31-40" defer></script>
 </head>
 <body>
   <header class="bar">
     <a class="back" href="../">‹ 英语小游戏</a>
     <nav aria-label="任务">
       <button id="review" type="button" hidden>回练 <strong id="review-count">0</strong></button>
-      <button id="map-button" type="button">工地地图 <strong id="progress">0 / 32</strong></button>
+      <button id="map-button" type="button">工地地图 <strong id="progress">0 / 40</strong></button>
     </nav>
   </header>
 
@@ -54,8 +54,13 @@
           </div>
         </div>
       </div>
+      <div id="materials" class="materials" role="group" aria-label="选择桥板材料" hidden>
+        <button id="wood" type="button"><span lang="en">Wood</span> 木板</button>
+        <button id="steel" type="button"><span lang="en">Steel</span> 钢板</button>
+        <small>也可以换材料后点已铺的格子。</small>
+      </div>
       <div class="tools">
-        <p class="stock"><span id="planks">0 / 5</span> 块木板</p>
+        <p class="stock"><span id="planks">0 / 5</span> 块桥板</p>
         <div class="tool-actions">
           <button id="undo" type="button" disabled>撤一块</button>
           <button id="clear" type="button" disabled>重搭</button>

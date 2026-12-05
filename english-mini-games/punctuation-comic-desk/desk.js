@@ -1,6 +1,6 @@
 "use strict";
 
-const markNames = {".": "句号", "?": "问号", "!": "感叹号", "’": "撇号", ",": "逗号"};
+const markNames = {".": "句号", "?": "问号", "!": "感叹号", "’": "撇号", ",": "逗号", "“": "前引号", "”": "后引号"};
 const storageKey = "mountain-comic-editor:v1";
 const tasks = editions.flatMap((edition, chapter) =>
   edition.pairs.map((pair, page) => ({
@@ -161,6 +161,7 @@ function palette() {
     return control;
   });
   $("palette").style.setProperty("--pens", toolbar.length);
+  $("palette").dataset.size = toolbar.length;
   $("palette").replaceChildren(...toolbar);
 }
 
@@ -278,6 +279,8 @@ function correctionHint() {
       return "先找物主，数一数有几位，再看物主单词的结尾。";
     case 3:
       return "找出应答词、直接称呼或清单前两项之间的停顿。";
+    case 5:
+      return "先找人物真正说出口的部分。再判断问号、感叹号、句号或逗号应该放在哪一侧。";
     default:
       return "把台词从头读一遍，分别检查句中要停顿的地方、单词和句尾。";
   }

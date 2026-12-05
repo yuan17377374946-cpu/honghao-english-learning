@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191934">
   <title>四格动画片场 · 英语小游戏</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="stories.js" defer></script>
-  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=gameplay-31-40">
+  <script src="stories.js?v=gameplay-31-40" defer></script>
+  <script src="game.js?v=gameplay-31-40" defer></script>
 </head>
 <body>
   <header class="mast">
     <div class="mast-inner wrap">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><strong>四格动画片场</strong><small lang="en">FRAME BY FRAME</small></div></div>
       <div class="header-actions">
+        <button class="outline on-dark" type="button" id="pickup-open">补拍室</button>
         <button class="outline on-dark" type="button" id="word-open">片场词袋</button>
         <button class="outline on-dark library" type="button" id="library-open">换胶片</button>
       </div>
@@ -39,6 +40,21 @@
     <div id="word-quiz" class="word-quiz" hidden></div>
     <button class="primary word-switch" type="button" id="word-switch">试试词义挑战</button>
     <p id="word-voice" class="voice" hidden role="status"></p>
+  </dialog>
+
+  <dialog class="studio-dialog" id="pickup" aria-labelledby="pickup-title">
+    <div class="dialog-heading">
+      <div><h2 id="pickup-title">缺格补拍室</h2><p id="pickup-count"></p></div>
+      <form method="dialog"><button class="outline" aria-label="关闭补拍室">×</button></form>
+    </div>
+    <p class="pickup-direction" id="pickup-direction" lang="en"></p>
+    <div class="pickup-frames" id="pickup-frames" role="group" aria-label="选择镜头"></div>
+    <p id="pickup-status" role="status"></p>
+    <div class="pickup-tools">
+      <button class="primary" id="pickup-splice" type="button">接到胶片</button>
+      <button class="outline" id="pickup-next" type="button" hidden>下一卷补拍</button>
+      <button class="outline" id="pickup-review" type="button" hidden>错题回练</button>
+    </div>
   </dialog>
 
   <template id="cut-template">

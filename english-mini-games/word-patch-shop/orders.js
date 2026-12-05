@@ -56,6 +56,20 @@ const orders = [
   }
 ];
 
+orders.push({
+  label: "拆线返工包", tone: "#bd877f",
+  pieces: [
+    ["make","a mistake",["do","take"],"I used the wrong date in the letter. Anyone can ___ when they rush.","Check the number before you write it. It's easy to ___ if two numbers look alike.","mistake 和 make 搭配。","犯错"],
+    ["take","a break",["make","do"],"We have worked for an hour. Let's ___ and come back in ten minutes.","After the long walk, sit down and ___ before we start again.","暂时停下来休息，用 take a break。","休息一下"],
+    ["keep","a promise",["catch","wear"],"I said I would help, and I will do it. I always try to ___.","Mia said she would feed the fish every morning. She needs to ___ even on busy days.","按约定做事叫 keep a promise。","遵守承诺"],
+    ["give","a hand",["make","do"],"I can't lift this box by myself. Could you ___?","Could you ___ while I carry this long table through the door?","give a hand 表示搭把手。","帮个忙"],
+    ["set","the table",["write","wear"],"Dinner is almost ready. Please ___ with four plates and forks.","Our guests will be here soon. Can you ___ before they arrive?","把餐具摆到用餐桌上，用 set the table。","摆桌子"],
+    ["save","time",["lose","tell"],"The short path is quicker. Let's take it to ___.","We can prepare all the bags tonight to ___ in the morning.","省出时间，用 save time。","节省时间"],
+    ["break","a record",["tell","wear"],"No one has run faster than 12 seconds here. I want to ___ today.","Our team wants to ___ by scoring more points than any past team.","超过原来的最高成绩，用 break a record。","打破纪录"],
+    ["follow","the instructions",["wear","catch"],"Read each step and build the model in that order. Please ___.","The game won't work if you skip a step. Make sure you ___.","按说明上的步骤做，用 follow the instructions。","按说明操作"],
+  ],
+});
+
 const allPieces = orders.flatMap((order, group) => order.pieces.map((piece, index) => {
   const [verb, noun, distractors, first, second, clue, chinese] = piece;
   return { id: `${group}-${index}`, group, index, verb, noun, distractors, contexts: [first, second], clue, chinese };

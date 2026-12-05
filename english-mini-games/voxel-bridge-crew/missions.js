@@ -27,6 +27,10 @@ const landmarks = [
   { en:"purple buoy", zh:"紫色浮标", art:"purple" },
 ];
 const numbers = ["zero","one","two","three","four","five"];
+districts.push({name:"双料修桥湾",art:"harbor",skill:"木板、钢板与范围",color:"#334e69",jobs:[
+  [1,[[2,1],[3,0]]],[3,[[1,-2],[4,0]]],[2,[[3,1],[2,0]]],[4,[[2,-2],[3,0]]],
+  [0,[[2,1],[2,1],[1,0]]],[3,[[3,-1],[1,1],[1,0]]],[1,[[1,2],[3,-1],[1,0]]],[2,[[2,-1],[2,-1],[1,0]]],
+]});
 const jobCount = districts[0].jobs.length;
 const totalJobs = districts.length * jobCount;
 const width = 5;
@@ -111,6 +115,27 @@ function makeMission(district,index,variant=0) {
         : "Do not turn "+direction(turn)+" until you reach the "+buoy+". There, "+turnText(turn)+".";
     });
     text="Build to the right. "+clauses.join(" Continue to the right. ")+" "+end;
+  }
+  if(district===4){
+    const pattern=(index+variant)%4;
+    const n=2+(index+variant)%2;
+    const material=path.map(([x],i)=>{
+      const steel=[i<n,i>=path.length-n,(i%2===0),x===marks[0].x&&i>=zones[1].from&&i<zones[1].to][pattern];
+      return steel?'steel':'wood';
+    });
+    const note=[
+      "Use steel for the first "+numbers[n]+" spaces. Use wood for every space after that.",
+      "Use steel only for the last "+numbers[n]+" spaces. Use wood for the rest.",
+      "Alternate steel and wood. Start with steel.",
+      "Use steel only for the spaces where you go "+direction(legs[0][1])+" after the first buoy. Use wood everywhere else.",
+    ][pattern];
+    const materialHint=[
+      "前 "+n+" 格铺钢板，其余铺木板。",
+      "最后 "+n+" 格铺钢板，其余铺木板。",
+      "钢板与木板交替，第一格用钢板。",
+      "第一个浮标之后，第一次转弯走的格子用钢板，其他格子用木板。",
+    ][pattern];
+    return {start,finish,path,text:text+" "+note,hint:hint+" "+materialHint,marks,zones,material};
   }
   return { start,finish,path,text,hint,marks,zones };
 }

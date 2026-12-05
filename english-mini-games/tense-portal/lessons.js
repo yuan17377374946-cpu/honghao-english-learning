@@ -61,7 +61,6 @@ const lessons = [
   ],
 ];
 
-const count = lessons.reduce((sum,group)=>sum+group.length,0);
 const timeWords = [
   ['yesterday','last night','last Saturday','last week','yesterday afternoon'],
   ['now','right now','at the moment'],
@@ -84,7 +83,7 @@ function mission(level,index,version=0) {
   const sourceIndex=(index+version*offset)%group.length;
   const item=group[sourceIndex];
   return { level,index,item,source:level===2?1:(item.goal+(sourceIndex%2?1:2))%3,
-    targets:level===2?[0,1,2]:[item.goal],full:level===2,
+    targets:level===2?[0,1,2]:[item.goal],full:level>=2,
     illustrated:level===0&&sourceIndex===0 };
 }
 
@@ -105,6 +104,7 @@ function withoutTime(value,point) {
 }
 
 function matches(raw,item,point,full) {
+  if(item.form)return responseForms(item,point).some(line=>normalForm(line,point)===normalForm(raw,point));
   const input=withoutTime(clean(raw),point);
   const expected=phrases(item,point);
   return expected.some(phrase=>{
@@ -114,12 +114,14 @@ function matches(raw,item,point,full) {
 }
 
 function ruleFor(item,point) {
+  if(item.form)return voiceRule(item,point);
   if(point===0)return '这件事已经发生，用过去式 '+item.past+'。';
   if(point===1)return '主语是 '+item.subject+'，要用 '+item.be+'，再加 '+item.doing+' 表示正在做。';
   return '这件事还没发生。will 后面用原形 '+item.base+'，也可以用 '+item.be+' going to '+item.base+'。';
 }
 
 function diagnose(raw,item,point,full) {
+  if(item.form)return voiceRule(item,point)+' 保留原句的人物和要做的事。';
   const input=clean(raw);
   if(full&&matches(raw,item,point,false))return '动词写对了。再加上主语和后面的内容，写成一个完整句子。';
   const another=moments.findIndex((_,time)=>time!==point&&matches(raw,item,time,full));
@@ -134,7 +136,59 @@ function diagnose(raw,item,point,full) {
 }
 
 function verifiedSentence(raw,item,point) {
+  if(item.form)return responseForms(item,point).find(line=>normalForm(line,point)===normalForm(raw,point));
   const input=withoutTime(clean(raw),point);
   const choice=phrases(item,point).find(phrase=>input===clean(phrase)||input===clean(item.subject+' '+phrase+' '+item.object));
   return item.subject+' '+choice+' '+item.object+'.';
 }
+
+levels.push({title:'问句与否定调度',detail:'先用英文日志判断时刻，再按任务要求改成完整问句或否定句。'});
+
+const voiceJobs = [
+  ['找地图','They','are','find','found','finding','the map','The search ended yesterday.',0,'ask'],
+  ['整理书架','She','is','sort','sorted','sorting','the books','The work is happening right now.',1,'deny'],
+  ['寄明信片','We','are','send','sent','sending','a postcard','The post office opens tomorrow. The card is still here.',2,'ask'],
+  ['打开展箱','He','is','open','opened','opening','the case','The work was scheduled for yesterday. That day has ended.',0,'deny'],
+  ['给海报上色','Mia','is','paint','painted','painting','the poster','Look through the glass. Mia is at work right now.',1,'ask'],
+  ['乘车进城','Leo','is','take','took','taking','the bus','The visit is on tomorrow’s schedule.',2,'deny'],
+  ['写检查记录','You','are','write','wrote','writing','the report','The shift was last night.',0,'deny'],
+  ['找遗失的钥匙','She','is','look','looked','looking','for the key','The search is going on at this moment.',1,'ask'],
+  ['带维修工具','They','are','bring','brought','bringing','the tools','The repair will take place next week.',2,'ask'],
+  ['回收票据','He','is','collect','collected','collecting','the tickets','The show finished last Saturday.',0,'ask'],
+  ['校对公告','We','are','check','checked','checking','the notice','The notice is being checked now.',1,'deny'],
+  ['布置展台','Dad','is','set','set','setting','up the stand','The stand will be needed tomorrow morning.',2,'deny'],
+];
+
+lessons.push(voiceJobs.map(([name,subject,be,base,past,doing,object,context,goal,form])=>
+  ({...event(name,subject,be,base,past,doing,object,goal,context),form})));
+
+function responseForms(item,point) {
+  const {subject,be,base,object,doing,form}=item;
+  const lower = subject==='I'||['Mia','Leo','Dad'].includes(subject) ? subject : subject.toLowerCase();
+  if(form==='ask') {
+    const options=[
+      ['Did '+lower+' '+base+' '+object],
+      [be[0].toUpperCase()+be.slice(1)+' '+lower+' '+doing+' '+object],
+      ['Will '+lower+' '+base+' '+object,be[0].toUpperCase()+be.slice(1)+' '+lower+' going to '+base+' '+object],
+    ];
+    return options[point].map(line=>line+'?');
+  }
+  const head=[subject+' did not '+base,subject+' '+be+' not '+doing,subject+' will not '+base][point];
+  return [head+' '+object+'.',...(point===2?[subject+' '+be+' not going to '+base+' '+object+'.']:[])];
+}
+
+function normalForm(text,point) {
+  return withoutTime(clean(text).replace(/\bdidn't\b/g,'did not').replace(/\bwon't\b/g,'will not')
+    .replace(/\b(is|are)n't\b/g,'$1 not'),point);
+}
+
+function voiceRule(item,point) {
+  if(item.form==='ask') return ['过去时问句用 Did + 主语 + 动词原形。',
+    '把 is、are 或 am 提到主语前，后面的动作仍用 -ing。',
+    '将来问句用 Will + 主语 + 原形，也可以用 be going to 问。'][point];
+  return ['过去时否定用 did not + 动词原形。',
+    '把 not 放在 is、are 或 am 后，留住 -ing。',
+    '用 will not + 原形，也可以用 be not going to。'][point];
+}
+
+const count = lessons.reduce((sum,group)=>sum+group.length,0);

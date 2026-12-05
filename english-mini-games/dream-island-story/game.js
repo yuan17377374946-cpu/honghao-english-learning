@@ -3,11 +3,11 @@
 const storeKey = 'dream-island-story-86-v1';
 const $ = id=>document.getElementById(id);
 const total = Object.values(limits).reduce((sum,count)=>sum+count,0);
-const practice = ['words','train','grammar','talk'];
+const practice = ['words','train','grammar','talk','post'];
 const allSpots = stations.map(station=>station.id);
 
 function newRound(mode) {
-  const work = { words:{pick:null}, train:{cars:[]}, grammar:{values:[null,null,null],wire:0,wrong:[]}, talk:{turn:0,pick:null} };
+  const work = { words:{pick:null}, train:{cars:[]}, grammar:{values:[null,null,null],wire:0,wrong:[]}, talk:{turn:0,pick:null}, post:{route:[]} };
   return { ...work[mode],done:false,missed:false,message:'',tone:'' };
 }
 
@@ -20,6 +20,7 @@ function restore() {
     writing:{selected:0,active:0,drafts:prompts.map(()=>['','','']),published:{}}};
   try {
     const data=JSON.parse(localStorage.getItem(storeKey));
+    if (data?.decks && !data.decks.post) data.decks.post=newDeck('post');
     if (data?.writing?.drafts?.length===prompts.length && practice.every(mode=>data.decks?.[mode]?.work &&
       Number.isInteger(data.decks[mode].index) && data.decks[mode].index>=0 && data.decks[mode].index<limits[mode])) return data;
   } catch {
@@ -81,7 +82,7 @@ function mapView() {
   const mobile=stations.map(station=>'<a href="#'+station.id+'">'+art(station.art)+
     '<strong>'+station.title+'</strong><small>'+station.kind+' · '+completed(station.id)+' / '+limits[station.id]+'</small></a>').join('');
   return '<section class="map">'+art('map','map-art')+'<div class="map-shade"></div><header class="map-title"><h1>浮光梦岛</h1>'+
-    '<p>在五座岛上玩英语，最后写下你的梦岛故事。</p></header>'+cards+'</section><nav class="map-mobile" aria-label="五座岛">'+mobile+'</nav>';
+    '<p>读英文走访梦岛，再把经历写进故事画册。</p></header>'+cards+'</section><nav class="map-mobile" aria-label="梦岛地图">'+mobile+'</nav>';
 }
 
 function modeBar(name) {
@@ -183,6 +184,23 @@ function talkView(active) {
     (active.work.done?resultButton(active):'')+'</div></div></section>';
 }
 
+
+function postView(active) {
+  const {route,done}=active.work;
+  const {instruction}=postOrder(active.index,active.retry);
+  const cards=postStops.map(([english,chinese,image],index)=>
+    '<button class="post-stop" type="button" data-action="post-add" data-value="'+index+'" '+(done||route.length===3||route.includes(index)?'disabled':'')+'>'+
+    art(image,'post-art')+'<strong lang="en">'+english+'</strong><small>'+chinese+'</small>'+
+    (done&&route.includes(index)?'<span class="post-delivered">✓ 已投递</span>':'')+'</button>').join('');
+  const way=Array.from({length:3},(_,i)=>'<li>'+(route[i]===undefined?'待选站点':postStops[route[i]][0])+'</li>').join('');
+  return '<section class="scene post-scene"><h1>星邮驿站</h1><p class="post-letter" lang="en">'+esc(instruction)+'</p>'+
+    '<div class="native-bar">'+speaker('▶ 听读地址')+'</div><div class="post-stops">'+cards+'</div>'+
+    '<h2>送信路线</h2><ol class="post-route" aria-label="已选的送信顺序">'+way+'</ol>'+
+    '<div class="check-row">'+feedbackHtml(active,'从上面选择三站，按顺序装进送信路线。')+
+    (!done?'<button class="secondary" data-action="post-undo" '+(route.length?'':'disabled')+'>撤回一站</button>':'')+
+    resultButton(active,'出发送信','post-send',route.length!==3)+'</div></section>';
+}
+
 function writeView() {
   const data=state.writing, theme=prompts[data.selected];
   const topics=prompts.map((item,i)=>'<button class="topic" data-action="topic" data-value="'+i+'" aria-current="'+String(data.selected===i)+'">'+
@@ -201,7 +219,7 @@ function writeView() {
 
 function render() {
   const name=mode(),place=stations.find(station=>station.id===name);
-  const views={words:sceneForWords,train:trainView,grammar:grammarView,talk:talkView,write:writeView};
+  const views={words:sceneForWords,train:trainView,grammar:grammarView,talk:talkView,write:writeView,post:postView};
   $('app').innerHTML=place?modeBar(name)+views[name](state.decks[name]):mapView();
   if(name==='write')state.writing.drafts[state.writing.selected].forEach((text,i)=>{ $('beat-'+i).value=text; });
   updateProgress();
@@ -374,6 +392,7 @@ function speak() {
     const call=calls[active.index];
     phrase=active.work.done?call.turns.map(([q,a])=>q+' '+a[0]).join(' '):call.turns[active.work.turn][0];
   }
+  if(current==='post')phrase=postOrder(active.index,active.retry).instruction;
   if(!phrase)return;
   const line=new SpeechSynthesisUtterance(phrase);
   const voice=speechSynthesis.getVoices().find(item=>item.lang.toLowerCase()==='en-us');
@@ -389,6 +408,25 @@ function speak() {
 }
 
 const practiceActions={
+  'post-add'(active,value){
+    const next=Number(value),route=active.work.route;
+    if(active.work.done||route.length===3||route.includes(next)||!postStops[next])return;
+    route.push(next);
+    clearCue(active);
+  },
+  'post-undo'(active){
+    if(active.work.done)return;
+    active.work.route.pop();
+    clearCue(active);
+  },
+  'post-send'(active){
+    const route=active.work.route;
+    if(active.work.done||route.length!==3)return;
+    const {checkpoints}=postOrder(active.index,active.retry);
+    const wrong=route.findIndex((stop,index)=>stop!==checkpoints[index]);
+    if(wrong>=0)mistake(active,'第 '+(wrong+1)+' 站的顺序不对。再读 before、after、until 或 final。');
+    else complete(active,'三站的信都投递成功。'+(active.retry&&!active.work.missed?' 已从回练移出。':''));
+  },
   word(active,value){
     if(active.work.done)return;
     const index=Number(value);

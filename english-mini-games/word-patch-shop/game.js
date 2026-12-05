@@ -9,7 +9,11 @@ const newStitch = () => ({ verb: "", helped: false, wrong: false, sewn: false, h
 function readState() {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey));
-    if (saved && orders[saved.group] && saved.main?.length === orders.length && saved.patches && saved.pending) return saved;
+    if (saved && orders[saved.group] && Array.isArray(saved.main) &&
+        (saved.main.length === 4 || saved.main.length === orders.length) && saved.patches && saved.pending) {
+      while (saved.main.length < orders.length) saved.main.push({cursor:0,stitch:null});
+      return saved;
+    }
   } catch {
     // Practice still works when storage is unavailable.
   }
@@ -116,8 +120,17 @@ function renderSentence(turn) {
   $("context").replaceChildren(document.createTextNode(before), middle, document.createTextNode(after));
 }
 
+function needsUnpick(turn) {
+  return turn.piece.group === 4 && !turn.stitch.unpicked;
+}
+
 function renderControls(turn) {
-  const { piece, stitch } = turn;
+  const { piece, stitch, variant } = turn;
+  const locked = needsUnpick(turn);
+  $("unpick-panel").hidden = piece.group !== 4 || stitch.sewn;
+  $("unpick").disabled = !locked;
+  $("unpick").textContent = locked ? "拆下动词布片" : "动词布片已拆";
+  $("old-patch").textContent = locked ? piece.distractors[Number(variant)] + " " + piece.noun : piece.noun;
   $("needle-word").textContent = stitch.verb || "选动词";
   $("needle-word").classList.toggle("empty", !stitch.verb);
   $("needle-word").lang = stitch.verb ? "en" : "zh-CN";
@@ -135,13 +148,13 @@ function renderControls(turn) {
   top.dataset.status = stitch.sewn ? "sewn" : stitch.wrong ? "wrong" : "";
   for (const choice of $("choices").children) {
     choice.setAttribute("aria-pressed", String(choice.textContent === stitch.verb));
-    choice.disabled = busy || stitch.sewn;
+    choice.disabled = busy || stitch.sewn || locked;
   }
 }
 
 function pickVerb(word) {
   const turn = active();
-  if (!turn || busy || turn.stitch.sewn) return;
+  if (!turn || busy || turn.stitch.sewn || needsUnpick(turn)) return;
   turn.stitch.verb = word;
   turn.stitch.wrong = false;
   setTravel(0);
@@ -167,6 +180,7 @@ function drawPiece(turn) {
   setTravel(stitch.sewn ? 1 : 0);
   if (stitch.sewn) showStatus(`缝好了！${piece.chinese}`, "correct");
   else if (stitch.wrong) showStatus("这两块不合适。试试换一块动词布片。", "wrong");
+  else if (needsUnpick(turn)) showStatus("看清原来的搭配，拆下缝错的动词再选。");
   else showStatus(stitch.verb ? "沿虚线向右拖，或点「踩踏板」。" : "先选一块动词布片。");
 }
 
@@ -477,3 +491,13 @@ window.addEventListener("pagehide", () => {
   stopVoice();
 });
 render();
+
+$("unpick").addEventListener("click", () => {
+  const turn = active();
+  if (!turn || !needsUnpick(turn)) return;
+  turn.stitch.unpicked = true;
+  renderControls(turn);
+  showStatus("保留名词布片。找一块和它搭配的动词。");
+  save();
+  $("choices").firstElementChild.focus({preventScroll:true});
+});

@@ -6,27 +6,28 @@
   <meta name="theme-color" content="#f8efe3">
   <meta name="description" content="读懂英文寻物单，在微缩房间里打开柜门和收纳盒，找到指定物品。">
   <title>英语寻物屋 · 微缩房间小游戏</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="rooms.js" defer></script>
-  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=gameplay-31-40">
+  <script src="rooms.js?v=gameplay-31-40" defer></script>
+  <script src="game.js?v=gameplay-31-40" defer></script>
 </head>
 <body>
   <header class="header">
     <a href="../" class="back"><span aria-hidden="true">‹</span> 英语小游戏</a>
     <div class="header-actions">
       <button type="button" id="review" hidden>错词回练 <strong id="pending">0</strong></button>
-      <button type="button" id="rooms-button">换房间 <strong id="total">0 / 32</strong></button>
+      <button type="button" id="rooms-button">换房间 <strong id="total">0 / 44</strong></button>
     </div>
   </header>
 
   <main>
     <section class="ticket" aria-labelledby="game-title">
       <div class="ticket-heading">
-        <div><h1 id="game-title">英语寻物屋</h1><p id="room-state">晨光厨房 · 第 1 / 8 张</p></div>
+        <div><h1 id="game-title">英语寻物屋</h1><p id="room-state">晨光厨房 · 第 1 / 11 张</p></div>
         <span id="kind" class="ticket-kind">看词寻物</span>
       </div>
       <p lang="en" id="clue"></p>
       <div class="helpers">
+        <button type="button" id="sorting">顺序归位</button>
         <button type="button" id="listen">▶ 朗读</button>
         <button type="button" id="hint" aria-expanded="false" aria-controls="hint-card">词义提示</button>
       </div>
@@ -54,6 +55,7 @@
         <h2 id="basket-title">寻物篮 <span id="found-count">0 / 1</span></h2>
         <div id="finds" class="finds"></div>
       </div>
+      <div id="return-tray" class="return-tray" role="group" aria-label="选择归位位置" hidden></div>
       <p id="feedback" role="status">先点房间里的一个柜门或盒子。</p>
       <button type="button" id="advance" class="primary" hidden>下一张寻物单 <span aria-hidden="true">→</span></button>
     </section>

@@ -142,19 +142,54 @@ function paintBasket(current,item) {
   const next=review?'完成回练':index<perRoom-1?'下一张寻物单':room<rooms.length-1?'去下一间房':'查看房间记录';
   $('advance').firstChild.textContent=next+' ';
   $('advance').hidden=!item.done;
-  message(item);
+  const returning=waitingForReturn(current,item);
+  $('return-tray').hidden=!returning;
+  $('return-tray').replaceChildren(...(returning ? current.places.map((place,index)=>{
+    const target=document.createElement('button');
+    target.type='button';
+    target.lang='en';
+    target.textContent=place;
+    target.dataset.drop=index;
+    target.addEventListener('click',()=>putAway(index));
+    return target;
+  }):[]));
+  message(item,current);
 }
 
-function message(item) {
+function waitingForReturn(current,item) {
+  return current.destination!==undefined&&item.found.length===current.targets.length&&!item.done;
+}
+
+function putAway(index) {
+  const current=job(),item=record();
+  if(!waitingForReturn(current,item))return;
+  item.wrongDoor=index!==current.destination;
+  if(item.wrongDoor)item.missed=true;
+  else finishOrder(item);
+  render();
+  if(item.done)$('advance').focus({preventScroll:true});
+  else $('return-tray').querySelector('[data-drop="'+index+'"]').focus({preventScroll:true});
+}
+
+function finishOrder(item) {
+  item.done=true;
+  if(state.current.review&&!item.missed&&!item.usedHint)state.cleared[activeKey()]=true;
+}
+
+function message(item,current) {
   const box=$('feedback');
-  box.dataset.tone=item.wrong!==null?'wrong':item.found.length?'good':'';
+  box.dataset.tone=item.wrong!==null||item.wrongDoor?'wrong':item.found.length?'good':'';
   if(item.done) {
     const names=item.found.map(id=>objects[id][0]).join(' · ');
     const note=state.current.review&&!item.missed&&!item.usedHint?' 已从回练移出。':'';
-    box.textContent='寻物单完成。'+names+' 已放进篮子。'+note;
+    box.textContent='寻物单完成。'+names+(current.destination===undefined?' 已放进篮子。':' 都放回了'+rooms[state.current.room].doors[current.destination].name+'。')+note;
+  } else if(waitingForReturn(current,item)) {
+    box.textContent=item.wrongDoor?'这不是寻物单指定的地点。看一看 Put both in 后面的词。':'找齐了。看看寻物单，把两件东西一起放回指定位置。';
   } else if(item.wrong!==null) {
     const [name,meaning]=objects[item.wrong];
-    box.textContent='这是 '+name+'（'+meaning+'）。再对照寻物单看看。';
+    box.textContent=current.destination!==undefined&&current.targets.includes(item.wrong)
+      ? '这件也在单上，但顺序还不对。再看 before、first 或 next。'
+      : '这是 '+name+'（'+meaning+'）。再对照寻物单看看。';
   } else if(item.found.length) {
     box.textContent='已经找到 '+objects[item.found.at(-1)][0]+'。再找寻物单上的另一件。';
   } else if(item.open!==null) {
@@ -204,17 +239,20 @@ function inspect(index) {
 function collect(id) {
   const item=record(),current=job();
   if(item.done||item.open===null||item.found.includes(id)||!current.slots[item.open].includes(id))return;
-  if(!current.targets.includes(id)) {
+  if(!current.targets.includes(id)||(current.destination!==undefined&&current.targets[item.found.length]!==id)) {
     item.wrong=id;
     item.missed=true;
   } else {
     item.wrong=null;
     item.found.push(id);
-    item.done=item.found.length===current.targets.length;
-    if(state.current.review&&item.done&&!item.missed&&!item.usedHint)state.cleared[activeKey()]=true;
+    if(item.found.length===current.targets.length){
+      item.open=null;
+      if(current.destination===undefined)finishOrder(item);
+    }
   }
   render();
   if(item.done)$('advance').focus({preventScroll:true});
+  else if(waitingForReturn(current,item))$('return-tray').firstElementChild.focus();
   else if(item.wrong!==null)$('object-tray').querySelector('[data-id="'+id+'"]')?.focus({preventScroll:true});
 }
 
@@ -335,6 +373,11 @@ $('hint').addEventListener('click',()=>{
 $('listen').addEventListener('click',listen);
 $('review').addEventListener('click',startReview);
 $('advance').addEventListener('click',advance);
+$('sorting').addEventListener('click',()=>{
+  const room=state.current.room;
+  const first=[8,9,10].find(index=>!state.main[keyFor(room,index)]?.done);
+  go(room,first??8);
+});
 $('rooms-button').addEventListener('click',openRoomList);
 window.addEventListener('storage',event=>{
   if(event.key!==storageKey)return;

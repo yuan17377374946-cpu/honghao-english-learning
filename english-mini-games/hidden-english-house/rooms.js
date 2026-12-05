@@ -69,7 +69,34 @@ const pairOrders = [
   ],
 ];
 
-const perRoom = 8;
+const sortingPlaces = [
+  ['the mint cupboard','the yellow drawer','the pink cabinet','the wicker basket'],
+  ['the bookcase','the desk drawer','the letter box','the file box'],
+  ['the mint wardrobe','the bedside cabinet','the chest at the foot of the bed','the toy basket'],
+  ['the garden cabinet','the workbench drawer','the clay-coloured box','the blue shoe bench'],
+];
+const sortingPairs = [[0,2,3],[1,4,0],[3,5,2]];
+
+function sortingOrder(room,index,version) {
+  const [a,b,drop] = sortingPairs[index-8];
+  const base=room*6;
+  const targets=(version ? [b,a] : [a,b]).map(id=>base+id);
+  const destination=(drop+version+room)%4;
+  const [first,second]=targets.map(id=>objects[id][0]);
+  const place=sortingPlaces[room][destination];
+  const text=[
+    'Before you pick up the '+second+', find the '+first+'. Put both in '+place+'.',
+    'Pick up the '+first+' first. Next, find the '+second+'. Put them together in '+place+'.',
+    'Find the '+first+'. After that, pick up the '+second+'. Return both to '+place+'.',
+  ][(index+version)%3];
+  const staged=shuffle(Array.from({length:6},(_,i)=>base+i),room*763+index*131);
+  const slots=[staged.slice(0,2),staged.slice(2,3),staged.slice(3,5),staged.slice(5)];
+  return {kind:'顺序归位',text,targets,destination,places:sortingPlaces[room],
+    slots:slots.map((_,i)=>slots[(i+version)%4]),
+    hint:'先找'+objects[targets[0]][1]+'，再找'+objects[targets[1]][1]+'。两件都放到'+rooms[room].doors[destination].name+'。'};
+}
+
+const perRoom = 11;
 const totalMissions = rooms.length * perRoom;
 
 function shuffle(values, seed) {
@@ -84,6 +111,7 @@ function shuffle(values, seed) {
 }
 
 function order(room,index,version=0) {
+  if(index>=8)return sortingOrder(room,index,version);
   const base = room * 6;
   const pair = pairOrders[room][index - 6];
   const targets = pair ? pair.ids.map(id=>base+id) : [base+index];

@@ -86,3 +86,31 @@ const editions = [
     ]
   }
 ];
+
+editions.push({
+  title:"谁在说话",focus:"直接引语 · 引号",lead:"找出人物原话的起点和终点，再在引号里补对句末符号。",
+  rule:"说话提示在前时，先在 said 或 asked 后加逗号。把原话用引号围起来，句末标点放在后引号里面。",
+  marks:["“","”",",","?","!","."],
+  pairs:[
+    [["Mia asked~ ~Where is the blue bike~~",[",","“","?","”"],"米娅问，蓝色自行车在哪里？","asked 后加逗号。原话在问地点，问号放在后引号前。"],
+     ["Leo asked~ ~Where is my notebook~~",[",","“","?","”"],"利奥问，我的笔记本在哪里？","引号围住 Leo 说的原话，问号在引号里面。"]],
+    [["Sam said, ~The bridge is open~~",["“",".","”"],"萨姆说，桥已经开放。","把陈述句的句号和说话内容一起放进引号。"],
+     ["Nia said, ~The shop is closed~~",["“",".","”"],"尼娅说，店已经关门了。","原话从 The shop 开始，句号放在后引号前。"]],
+    [["Dad shouted~ ~Watch out~~",[",","“","!","”"],"爸爸大喊，小心！","画外提示是大喊，用感叹号收尾。shouted 后留逗号。","大声提醒"],
+     ["Ava cried~ ~Stop right there~~",[",","“","!","”"],"艾娃大喊，就停在那里！","指令是在大声喊，用感叹号放在引号里面。","紧急喊话"]],
+    [["~Do you have a ticket~~ she asked.",["“","?","”"],"你有票吗？她问。","引号只围住问句。she asked 是旁白，留在引号外。"],
+     ["~Can I sit here~~ he asked.",["“","?","”"],"我能坐这里吗？他问。","he asked 说明说话人，留在引号外。问句用问号。"]],
+    [["~The train is late~~ Mina said.",["“",",","”"],"火车晚点了，米娜说。","原话在前，说话提示在后。原话结尾用逗号，放在后引号前。"],
+     ["~The paper is wet~~ Otis said.",["“",",","”"],"纸湿了，奥蒂斯说。","陈述原话接 Otis said，用逗号放在引号内。"]],
+    [["~What a surprise~~ Bo cried.",["“","!","”"],"太意外了！博大叫。","感叹号留在引号内，Bo cried 不属于原话。","惊喜地喊"],
+     ["~Look out~~ Tess shouted.",["“","!","”"],"当心！泰丝大喊。","原话是 Look out!，把感叹号保留在引号里面。","紧急喊话"]],
+    [["Hugo asked~ ~Which gate is open~~",[",","“","?","”"],"雨果问，哪扇门开着？","asked 后先加逗号，Which 问的是选哪一个，用问号。"],
+     ["Mina asked~ ~Who brought the map~~",[",","“","?","”"],"米娜问，谁带来了地图？","Who 问的是谁，原话结尾用问号，放在引号里。"]],
+    [["Finn said, ~We can wait here~~",["“",".","”"],"芬恩说，我们可以在这里等。","这是平静陈述。We can wait here. 整句放进引号。"],
+     ["Jade said, ~I know the way~~",["“",".","”"],"杰德说，我知道路。","I know the way 是原话，里面要有完整句号。"]],
+    [["I heard Nia say~ ~I want the small bag~~",[",","“",".","”"],"我听见尼娅说，我要小包。","I heard Nia say 是转述提示，引号从 I want 起。"],
+     ["I heard Leo say~ ~I need a new key~~",[",","“",".","”"],"我听见利奥说，我需要一把新钥匙。","原话从 I need 起。句号和原话一起放在引号内。"]],
+    [["~Which boat is ours~~ Mia asked. Sam said~ ~The red one~~",["“","?","”",",","“",".","”"],"哪艘船是我们的？米娅问。萨姆说，红色那艘。","两个人的原话分别用一对引号围住，问句和回答的句末标点各自放在引号里。"],
+     ["~Where is my coat~~ Leo asked. Nia said~ ~It is on the bench~~",["“","?","”",",","“",".","”"],"我的外套在哪里？利奥问。尼娅说，在长凳上。","两处说话内容用两对引号。先是问句，再是陈述句。"]],
+  ],
+});

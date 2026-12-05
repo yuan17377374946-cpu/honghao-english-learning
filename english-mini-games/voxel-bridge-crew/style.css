@@ -115,3 +115,8 @@ dialog::backdrop { background: #142e2bc9; }
   .stock { font-size: .72rem; }
   #status { font-size: .76rem; padding: 5px 6px; }
 }
+
+.materials:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; padding: .65rem; background: #edf4e8; }
+.materials button { min-height: 44px; border: 1px solid #2c584c; border-radius: .5rem; padding: .3rem .6rem; background: #fafcf8; color: #163d30; }
+.materials button[aria-pressed="true"] { background: #31594c; color: #fff; }
+.plank[data-material="steel"] { background: repeating-linear-gradient(90deg,#8c9bac 0 5%,#c3cfdf 5% 18%); border-top-color: #e8f5ff; border-bottom-color: #586d82; }

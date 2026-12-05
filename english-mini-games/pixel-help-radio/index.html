@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17182c">
-  <meta name="description" content="在像素小镇接听 32 通英文求助，问对问题，把关键信息填进出勤单。">
+  <meta name="description" content="在像素小镇接听 40 通英文求助，问对问题，把关键信息填进出勤单。">
   <title>像素求助电台 · 小学英语小游戏</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="calls.js" defer></script>
-  <script src="radio.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=gameplay-31-40">
+  <script src="calls.js?v=gameplay-31-40" defer></script>
+  <script src="radio.js?v=gameplay-31-40" defer></script>
 </head>
 <body>
   <header class="mast">
     <a class="home" href="../" aria-label="返回英语小游戏合集">‹ 游戏合集</a>
     <nav class="toolbar" aria-label="电台工具">
-      <button id="log-open" type="button">值班簿 <span id="total">0/32</span></button>
+      <button id="log-open" type="button">值班簿 <span id="total">0/40</span></button>
       <button id="help-open" type="button">怎么玩</button>
     </nav>
   </header>
@@ -63,6 +63,7 @@
         <div class="field"><span>待填写</span><strong id="field"></strong></div>
         <p class="hint-text" id="hint-text" hidden></p>
         <blockquote class="reply-copy" id="reply-copy" lang="en" hidden></blockquote>
+      <div id="dispatch-fields" class="dispatch-fields" aria-live="polite" hidden></div>
         <div class="choices" id="choices" aria-label="选择英文问句"></div>
         <p class="feedback" id="feedback" role="status"></p>
         <div class="order-actions">

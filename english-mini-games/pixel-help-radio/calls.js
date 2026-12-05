@@ -157,6 +157,7 @@ const channels = [
 ];
 
 function makeCall(channel, place, review) {
+  if(channel===4)return dispatchCall(place,review);
   const [skill, field, intro, question, reply, primary, alternate, distractors] = channels[channel].calls[place];
   const [item, answer, ...decoys] = review ? alternate : primary;
   const fill = text => text.replace(/{(0|a)}/g, (_, key) => key === "0" ? item : answer);
@@ -165,4 +166,94 @@ function makeCall(channel, place, review) {
     exchanges: [[question, reply], ...distractors].map(exchange => exchange.map(fill)),
     values: [answer, ...decoys]
   };
+}
+
+const dispatchPairs = [
+  [
+    ["One wheel on our book cart is stuck. Please send a helper. We need to file the place and the best time.",
+      ["Where is the cart now?","It’s beside the north gate.",["beside the north gate","by the steps","inside the library"]],
+      ["What time should we arrive?","Come at half past four.",["at half past four","at quarter past four","at half past five"]],
+      ["Why is the cart stuck?","One wheel will not turn."],["Who brought the cart?","Tess brought it."]],
+    ["The tool cart will not move. We need to file its location and the time somebody can meet us.",
+      ["Where is your tool cart?","It’s outside the bus shelter.",["outside the bus shelter","under the bridge","outside the café"]],
+      ["What time can you meet us?","At quarter to six, please.",["at quarter to six","at quarter past six","at six"]],
+      ["Why did you use the cart?","We moved a toolbox."],["Who owns the cart?","The arts club owns it."]],
+  ],[
+    ["The stall needs somebody to collect some chairs. Ask how many are ready and where to collect them.",
+      ["How many chairs are ready?","Five chairs are ready.",["five chairs","four chairs","six chairs"]],
+      ["Where should we collect them?","Collect them inside the tent.",["inside the tent","behind the tent","by the school gate"]],
+      ["Why are you moving the chairs?","The market is closing."],["What colour are they?","They’re green."]],
+    ["The fair needs tables collected. Ask how many are ready and where we should go.",
+      ["How many tables are ready?","There are three now.",["three tables","two tables","four tables"]],
+      ["Where should we collect them?","The tables are behind the stall.",["behind the stall","in front of the stall","inside the hall"]],
+      ["When does the fair end?","It ends tomorrow."],["What are they made of?","They’re made of wood."]],
+  ],[
+    ["A prop is missing. We need to know which prop it is and who can open the store.",
+      ["Which prop are you missing?","The small silver bell.",["the small silver bell","the big silver bell","the small gold bell"]],
+      ["Who can open the store?","Nia has the key.",["Nia","Mia","Leo"]],
+      ["When does your scene start?","Just after lunch."],["How long is your scene?","It lasts five minutes."]],
+    ["One costume needs to be fetched. Ask which one and who can unlock the cupboard.",
+      ["Which costume do you need?","The short purple cape.",["the short purple cape","the long purple cape","the short blue cape"]],
+      ["Who has the cupboard key?","Hugo has it.",["Hugo","Hannah","Otis"]],
+      ["What time does your group perform?","At one."],["How long will the show last?","About an hour."]],
+  ],[
+    ["A parcel is going to the stage. We need to know how to take it there and when it will be ready.",
+      ["How should we get it to the stage?","Use the side ramp.",["use the side ramp","use the steps","use the front door"]],
+      ["When will it be ready?","It will be ready after the first song.",["after the first song","before the first song","after the final song"]],
+      ["Who packed it?","Lin did."],["What is in it?","It holds some paper flowers."]],
+    ["Help us carry a box to the hall. Ask about the route and when the box can be picked up.",
+      ["How do we get the box to the hall?","Carry it through the yard.",["through the yard","through the shop","across the bridge"]],
+      ["When can we pick it up?","Come before lunch.",["before lunch","after lunch","at sunset"]],
+      ["What size is the box?","It’s quite small."],["Who made the box?","My uncle made it."]],
+  ],[
+    ["We need a driver for a repair kit. Please check the pick-up point and whether the gate is unlocked.",
+      ["Where is the repair kit?","It’s on the bench by the canal.",["on the bench by the canal","under the bench by the canal","at the repair shop"]],
+      ["Is the side gate unlocked?","Yes, it’s unlocked.",["yes, it is unlocked","no, it is locked","the front gate is locked"]],
+      ["How heavy is the kit?","It weighs two kilos."],["Who left the kit there?","A mechanic left it."]],
+    ["Can you collect a poster stand? Ask about its location and whether the lift is working.",
+      ["Where is the poster stand now?","It’s by the west stairs.",["by the west stairs","by the east stairs","inside the lift"]],
+      ["Is the lift working?","No, it’s out of order.",["no, it is not working","yes, it is working","the lift is locked"]],
+      ["What colour is the stand?","It’s red."],["Who brought the stand?","Zed brought it."]],
+  ],[
+    ["A path is blocked. Our team needs to know how far away the site is and why the path is closed.",
+      ["How far away is it?","It’s eight hundred metres away.",["eight hundred metres","eighteen metres","eight kilometres"]],
+      ["Why is the path closed?","Because a branch has fallen across it.",["a branch has fallen","the path is icy","the bridge is wet"]],
+      ["Who uses the path?","People walking to the park."],["How often do you walk there?","Twice a week."]],
+    ["We can't open the far gate. Ask how far away it is and why it won't open.",
+      ["How far is the gate from here?","It’s just two hundred metres away.",["two hundred metres","twelve metres","two kilometres"]],
+      ["Why won’t it open?","Because the lock is broken.",["the lock is broken","the gate is wet","the key has been lost"]],
+      ["Who painted the gate?","Zuzu painted it."],["What colour is it?","It’s green."]],
+  ],[
+    ["We can buy a spare cover. Please find out the price and how many are still in stock.",
+      ["How much is one cover?","One costs nine pounds.",["nine pounds","nineteen pounds","five pounds"]],
+      ["How many covers are left?","There are two left.",["two covers","three covers","four covers"]],
+      ["How long is a cover?","It’s three metres long."],["Where will you use it?","Over a small stall."]],
+    ["The school needs spare lamps. Confirm the cost and the number we can buy.",
+      ["How much is each lamp?","Each one costs six pounds.",["six pounds","sixteen pounds","sixty pounds"]],
+      ["How many lamps are still available?","We have four.",["four lamps","three lamps","five lamps"]],
+      ["Who asked you to buy them?","Our teacher did."],["How large are they?","They’re quite small."]],
+  ],[
+    ["Two bags were left after the show. Ask whose bag we should take and where to deliver it.",
+      ["Whose bag should we take?","Take the bag that belongs to Jade.",["Jade’s bag","Mia’s bag","the caretaker’s bag"]],
+      ["Where should we deliver it?","Leave it at the ticket desk.",["at the ticket desk","in the dressing room","beside the hall door"]],
+      ["What is in the bag?","It has a scarf inside."],["Which colour is the bag?","It’s navy blue."]],
+    ["Two notebooks are on the bench. Ask whose notebook to collect and where to return it.",
+      ["Whose notebook should we collect?","Take Finn’s notebook.",["Finn’s notebook","Hugo’s notebook","Tessa’s notebook"]],
+      ["Where should we take it?","Give it back at the café counter.",["at the café counter","at the side gate","at the library"]],
+      ["How many pages are there?","It has forty pages."],["What colour is it?","It has a red cover."]],
+  ],
+];
+
+const dispatchFields = [
+  ["地点","具体钟点"],["数量","取货地点"],["物品","负责人"],["搬运路线","取货时间"],
+  ["位置","通行状态"],["距离","原因"],["单价","数量"],["归属","送达地点"],
+];
+channels.push({name:"双问调度台",en:"Two-Question Desk",lesson:"问足两项，再登记出勤单",hue:"#a4dfd2",signal:"95.7",calls:dispatchPairs});
+
+function dispatchCall(position,review) {
+  const [intro,first,second,...decoys]=dispatchPairs[position][Number(review)];
+  const details=[first,second].map(([q,a,values],index)=>({field:dispatchFields[position][index],values}));
+  return {intro,details,field:dispatchFields[position].join(" + "),
+    hint:"两项信息都缺。先问出需要的内容，回话会留在通话记录里。",
+    exchanges:[first.slice(0,2),second.slice(0,2),...decoys]};
 }

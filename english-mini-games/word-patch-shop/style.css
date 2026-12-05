@@ -157,3 +157,7 @@ button:focus-visible, select:focus-visible, h1:focus-visible { outline: 3px soli
 @media (prefers-reduced-motion: reduce) {
   .worktop[data-status="sewn"] .fabric-join { animation: none; }
 }
+
+.unpick-panel:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .65rem; border: 1px dashed currentColor; border-radius: .65rem; }
+#old-patch { font-size: 1.14rem; margin: 0; font-weight: 650; }
+#unpick { min-height: 44px; }

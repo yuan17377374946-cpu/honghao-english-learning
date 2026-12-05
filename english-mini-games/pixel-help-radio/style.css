@@ -189,3 +189,9 @@ dialog p, .instructions { color:#ded5eb; font-size:14px; line-height:1.55 }
   90% { opacity:1; top:41%; left:49% }
   100% { opacity:0; top:40%; left:47% }
 }
+
+.channels { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.dispatch-fields:not([hidden]) { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: .65rem; }
+.detail-chip { border: 1px solid var(--signal); padding: .35rem .5rem; border-radius: .65rem; }
+.detail-chip[data-filed="yes"] { font-weight: 700; }
+@media (max-width: 600px) { .channels { grid-template-columns: repeat(3,minmax(0,1fr)); } }

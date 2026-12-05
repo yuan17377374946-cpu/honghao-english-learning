@@ -150,3 +150,26 @@ function shuffled(items,seed) {
   }
   return list;
 }
+
+const postStops = [
+  ['Garden','拾词花园','grove'],['Station','拼句列车','rail'],['Crystal Lab','晶体语法台','circuit'],
+  ['Radio Hut','贝壳电台','radio'],['Story House','故事画册','journal'],
+];
+const postRoutes = [
+  [0,1,3],[1,4,2],[2,3,0],[3,0,4],[4,2,1],[0,3,2],
+  [4,0,3],[1,3,4],[2,4,0],[3,2,1],[4,1,0],[0,2,4],
+];
+stations.push({id:'post',title:'星邮驿站',kind:'读路线送信',art:'map',x:51,y:80});
+limits.post=postRoutes.length;
+
+function postOrder(index,revision) {
+  const checkpoints = postRoutes[index].map(stop=>(stop+Number(revision)*2)%postStops.length);
+  const [first,second,last] = checkpoints.map(stop=>postStops[stop][0]);
+  const instruction = [
+    'Before you stop at the ' + second + ', visit the ' + first + '. Deliver the last letter to the ' + last + '.',
+    'Leave the first letter at the ' + first + '. After the ' + first + ', go to the ' + second + '. Finish at the ' + last + '.',
+    'The ' + last + ' is your final stop. Visit the ' + first + ' before the ' + second + '.',
+    'First go to the ' + first + '. Do not go to the ' + last + ' until you have stopped at the ' + second + '.',
+  ][(index+Number(revision))%4];
+  return {checkpoints,instruction};
+}

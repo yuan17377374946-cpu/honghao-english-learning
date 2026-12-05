@@ -104,3 +104,6 @@ dialog::backdrop { background:#303e31a0; }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none!important;transition:none!important; }
 }
+
+.return-tray:not([hidden]) { display: flex; flex-wrap: wrap; gap: .55rem; padding-block: .5rem; }
+.return-tray button { min-height: 44px; padding: .35rem .6rem; }

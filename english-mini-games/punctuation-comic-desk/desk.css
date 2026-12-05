@@ -282,3 +282,8 @@ dialog::backdrop { background: #102e2bd0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+@media (max-width: 520px) {
+  .palette[data-size="6"] { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .palette .stamp { min-height: 44px; }
+}

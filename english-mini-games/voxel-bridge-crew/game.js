@@ -35,7 +35,7 @@ function save() {
 function activeKey() { return keyOf(state.view.district,state.view.job); }
 
 function freshRecord(round=0) {
-  return { route:[],solved:false,missed:false,usedHint:false,round };
+  return { route:[],pieces:[],material:"wood",solved:false,missed:false,usedHint:false,round };
 }
 
 function current() {
@@ -50,7 +50,7 @@ function mission() {
 
 function pending() {
   return Object.entries(state.main).filter(([key,item])=>
-    item.solved&&(item.missed||item.usedHint)&&!state.settled[key]).map(([key])=>key).sort();
+    (item.missed||item.usedHint)&&!state.settled[key]).map(([key])=>key).sort();
 }
 
 function message(text,tone="") {
@@ -166,6 +166,8 @@ function renderBoard(task,item) {
     plank.classList.toggle("north",connected(x,y-1));
     plank.classList.toggle("south",connected(x,y+1));
     plank.hidden=!laid;
+    plank.dataset.material=laid ? item.pieces?.[step] ?? "wood" : "";
+    if(laid&&task.material)button.setAttribute("aria-label",button.getAttribute("aria-label").replace("木板",plank.dataset.material==="steel"?"钢板":"木板"));
   }
 }
 
@@ -180,6 +182,11 @@ function render() {
   $("hint").setAttribute("aria-expanded",String(hintOpen));
   $("hint").textContent=hintOpen?"收起中文":"中文";
   $("planks").textContent=item.route.length+" / "+task.path.length;
+  $("materials").hidden=!task.material;
+  for(const kind of ["wood","steel"]){
+    $(kind).disabled=animating||item.solved;
+    $(kind).setAttribute("aria-pressed",String(kind===item.material));
+  }
   $("undo").disabled=animating||item.solved||!item.route.length;
   $("clear").disabled=animating||item.solved||!item.route.length;
   $("trial").disabled=animating||!item.route.length;
@@ -203,7 +210,14 @@ function render() {
 function place(x,y) {
   const task=mission(),item=current();
   if(animating||item.solved)return;
-  if(item.route.some(cell=>sameCell(cell,[x,y]))) {
+  const laid=item.route.findIndex(cell=>sameCell(cell,[x,y]));
+  if(laid>=0) {
+    if(task.material&&item.pieces[laid]!==item.material){
+      item.pieces[laid]=item.material;
+      message("材料已换好，可以再试车。");
+      render();
+      return;
+    }
     return message("这里已经铺过了。点「撤一块」可以退回上一步。","notice");
   }
   const [lastX,lastY]=item.route.at(-1)??[-1,task.start];
@@ -214,6 +228,7 @@ function place(x,y) {
     return message("木板用完了。试车看看，或撤一块调整路线。","notice");
   }
   item.route.push([x,y]);
+  if(task.material)item.pieces.push(item.material);
   cartAt([-1,task.start]);
   message(item.route.length===task.path.length?"木板铺好了，点「试车」。":"沿着英文指令接着铺。");
   render();
@@ -222,8 +237,13 @@ function place(x,y) {
 function clearRoute(all) {
   const item=current();
   if(animating||item.solved)return;
-  if(all)item.route=[];
-  else item.route.pop();
+  if(all){
+    item.route=[];
+    if(item.pieces)item.pieces=[];
+  } else {
+    item.route.pop();
+    item.pieces?.pop();
+  }
   cartAt([-1,mission().start]);
   message(item.route.length?"从最后一块木板接着铺。":fallback);
   render();
@@ -264,7 +284,7 @@ function drive(points,onArrival) {
 function tryBridge() {
   const item=current(),task=mission();
   if(animating||item.solved||!item.route.length)return;
-  const mismatch=item.route.findIndex((cell,i)=>!sameCell(cell,task.path[i]));
+  const mismatch=item.route.findIndex((cell,i)=>!sameCell(cell,task.path[i])||(task.material&&item.pieces[i]!==task.material[i]));
   const success=mismatch<0&&item.route.length===task.path.length;
   const travel=[[-1,task.start],...item.route.slice(0,mismatch<0?item.route.length:mismatch)];
   if(success)travel.push([width,task.finish]);
@@ -280,6 +300,11 @@ function tryBridge() {
       if(state.view.review&&!item.missed&&!item.usedHint)state.settled[activeKey()]=true;
       message(state.view.review&&state.settled[activeKey()]?"顺利到岸！这张施工单已移出回练。":"顺利到岸！桥梁验收通过。","success");
     } else if(mismatch>=0) {
+      if(task.material&&sameCell(item.route[mismatch],task.path[mismatch])){
+        message("小车停在第 "+(mismatch+1)+" 块前。路线对了，这一格要换成"+(task.material[mismatch]==="steel"?"钢板":"木板")+"。","notice");
+        render();
+        return;
+      }
       const zone=task.zones.find(({from,to})=>mismatch>=from&&mismatch<to);
       message("小车停在第 "+(mismatch+1)+" 块前。再读一遍关于 "+zone.phrase+" 的指令，撤回改一改。","notice");
     } else {
@@ -398,6 +423,12 @@ $("map-button").addEventListener("click",openMap);
 $("review").addEventListener("click",startReview);
 $("undo").addEventListener("click",()=>clearRoute(false));
 $("clear").addEventListener("click",()=>clearRoute(true));
+for(const kind of ["wood","steel"]){
+  $(kind).addEventListener("click",()=>{
+    current().material=kind;
+    render();
+  });
+}
 $("trial").addEventListener("click",tryBridge);
 $("next").addEventListener("click",nextJob);
 $("read").addEventListener("click",()=>read(.88));

@@ -35,8 +35,10 @@
 
   function readyReviews() {
     const finished = Object.keys(state.completed).length;
+    const originalChannels=4*channelSize;
+    const earlierFinished=Array.from({length:originalChannels},(_,id)=>state.completed[id]).every(Boolean);
     return Object.keys(state.pending).map(Number)
-      .filter(id => state.pending[id] <= finished || finished === totalCalls);
+      .filter(id => state.pending[id] <= finished || finished === totalCalls || id<originalChannels&&earlierFinished);
   }
 
   function stableOrder(size, seed) {
@@ -110,10 +112,12 @@
     const messages = session.asked.map((index, position) => {
       const [question, reply] = call.exchanges[index];
       const li = tag("li");
-      if (position < history.children.length && history.children[position].dataset.exchange === question) {
+      if (position < history.children.length && history.children[position].dataset.exchange === question &&
+          history.children[position].dataset.reply === reply) {
         return history.children[position];
       }
       li.dataset.exchange = question;
+      li.dataset.reply = reply;
       for (const [label, text] of [["你问", question], ["回话", reply]]) {
         const line = tag("p");
         const phrase = tag("span", text);
@@ -140,13 +144,29 @@
     return select;
   }
 
+  function haveDetails(session,call) {
+    return session.asked.includes(0)&&(!call.details||session.asked.includes(1));
+  }
+
+  function dispatchProgress(session,call) {
+    const box=byId("dispatch-fields");
+    box.hidden=!call.details;
+    box.replaceChildren(...(call.details ?? []).map((detail,index)=>{
+      const text=session.filed?.[index];
+      const entry=tag("span",detail.field+(text?" · "+text:" · 待登记"),"detail-chip");
+      if(text)entry.dataset.filed="yes";
+      return entry;
+    }));
+  }
+
   function render() {
     const session = activeSession();
     const channel = sectionFor(session.id);
     const district = channels[channel];
     const position = session.id % channelSize;
     const call = makeCall(channel, position, session.review);
-    const gotReply = session.asked.includes(0);
+    const gotReply = haveDetails(session,call);
+    const detail=call.details?.[session.filed?.length ?? 0];
     const finished = Object.keys(state.completed).length;
     const ready = readyReviews();
     byId("total").textContent = finished + "/" + totalCalls;
@@ -157,22 +177,24 @@
     document.documentElement.style.setProperty("--signal", district.hue);
     byId("studio").classList.toggle("dispatched", session.sent);
     byId("studio").classList.toggle("transmitting", !session.sent && session.asked.length > 0);
-    byId("field").textContent = call.field;
+    byId("field").textContent = detail?.field ?? call.field;
+    dispatchProgress(session,call);
     byId("order-type").textContent = session.review ? "回练出勤单" : "出勤单";
     byId("order-title").textContent = session.sent ? "出勤单已送出" : gotReply ? "把关键信息填进去" : "还需要问什么？";
     byId("hint").hidden = session.sent;
     byId("hint").setAttribute("aria-expanded", String(session.showHint && !session.sent));
     byId("hint-text").hidden = !session.showHint || session.sent;
-    byId("hint-text").textContent = gotReply ? "把回话读完整，再找一句能回答「" + call.field + "」的信息。" : call.hint;
+    byId("hint-text").textContent = gotReply ? "把回话读完整，再找一句能回答「" + (detail?.field ?? call.field) + "」的信息。" : call.hint;
     const replyCopy = byId("reply-copy");
     replyCopy.hidden = !session.asked.length || session.sent;
     replyCopy.textContent = session.asked.length ? call.exchanges[session.asked.at(-1)][1] : "";
     renderChannels(channel);
     renderHistory(session, call);
-    renderChoices(session, call, gotReply);
+    renderChoices(session, call, gotReply, detail);
     renderFeedback(session, call, gotReply);
     byId("check").hidden = !gotReply || session.sent;
     byId("check").disabled = session.selection === null;
+    byId("check").textContent = call.details && !session.filed?.length ? "登记第一项" : "确认并派出帮手";
     byId("next").hidden = !session.sent;
     byId("next").textContent = session.review
       ? ready.length ? "接下一通回练" : "回到值班簿"
@@ -181,21 +203,22 @@
     byId("speed").setAttribute("aria-pressed", String(state.slow));
   }
 
-  function renderChoices(session, call, gotReply) {
+  function renderChoices(session, call, gotReply, detail) {
     const container = byId("choices");
     const seed = 17234 + session.id * 10973 + (session.review ? 917 : 0);
     if (session.sent) {
       const stamp = tag("div", "", "stamp");
-      const value = tag("b", call.values[0]);
+      const value = tag("b", call.details ? session.filed.join(" · ") : call.values[0]);
       value.lang = "en";
       stamp.append(tag("span", "已登记"), value);
       container.replaceChildren(stamp);
       return;
     }
     container.setAttribute("aria-label", gotReply ? "填写关键信息" : "选择英文问句");
+    const values=detail?.values ?? call.values;
     const choices = gotReply
-      ? stableOrder(call.values.length, seed + 971).map((index, position) => {
-        const answer = makeChoice(call.values[index], position, () => selectValue(index));
+      ? stableOrder(values.length, seed + 971 + (session.filed?.length ?? 0)).map((index, position) => {
+        const answer = makeChoice(values[index], position, () => selectValue(index));
         answer.setAttribute("aria-pressed", String(session.selection === index));
         answer.classList.toggle("selected", session.selection === index);
         answer.classList.toggle("recheck", session.tried.includes(index) && session.selection !== index);
@@ -204,6 +227,7 @@
       })
       : stableOrder(call.exchanges.length, seed).map((index, position) => {
         const ask = makeChoice(call.exchanges[index][0], position, () => askQuestion(index));
+        ask.dataset.question = index;
         ask.disabled = session.asked.includes(index);
         ask.classList.toggle("asked", ask.disabled);
         return ask;
@@ -218,7 +242,7 @@
     if (session.sent) {
       feedback.dataset.mode = "good";
       if (!session.review && Object.keys(state.completed).length === totalCalls) {
-        feedback.textContent = "四个街区的来电全部登记。今晚的小镇值班完成！";
+        feedback.textContent = "各个街区的来电全部登记。今晚的小镇值班完成！";
         return;
       }
       feedback.textContent = needsReview ? "帮手已出发。这条来电已记入值班簿，稍后换个情境再练。"
@@ -228,7 +252,9 @@
       feedback.textContent = session.tried.length ? "再对照回话，留意相近的词或数字。" : "根据对方的回话，选一项填进出勤单。";
     } else if (session.asked.length) {
       feedback.dataset.mode = "check";
-      feedback.textContent = "这条回话还没说清「" + call.field + "」。换个问题再问问。";
+      const right=call.details && session.asked.some(index=>index<2);
+      feedback.textContent = right ? "已经问到一项。再问另一项，两条回话都要用。"
+        : "这条回话还没说清「" + call.field + "」。换个问题再问问。";
     } else {
       feedback.textContent = "按出勤单缺的信息，挑一句发给来电的人。";
     }
@@ -236,7 +262,8 @@
 
   function askQuestion(index) {
     const session = activeSession();
-    if (session.sent || session.asked.includes(0) || session.asked.includes(index)) return;
+    const call=makeCall(sectionFor(session.id),session.id%channelSize,session.review);
+    if (session.sent || haveDetails(session,call) || session.asked.includes(index)) return;
     stopAudio();
     session.asked.push(index);
     save();
@@ -244,13 +271,14 @@
     studio.classList.remove("transmitting");
     void studio.offsetWidth;
     render();
-    if (index === 0) byId("order-title").focus({preventScroll:true});
+    if (haveDetails(session,call)) byId("order-title").focus({preventScroll:true});
     else byId("choices").querySelector("button:not(:disabled)")?.focus({preventScroll:true});
   }
 
   function selectValue(index) {
     const session = activeSession();
-    if (!session.asked.includes(0) || session.sent) return;
+    const call=makeCall(sectionFor(session.id),session.id%channelSize,session.review);
+    if (!haveDetails(session,call) || session.sent) return;
     session.selection = index;
     save();
     render();
@@ -259,8 +287,10 @@
 
   function submit() {
     const session = activeSession();
-    if (!session.asked.includes(0) || session.sent || session.selection === null) return;
+    const call=makeCall(sectionFor(session.id),session.id%channelSize,session.review);
+    if (!haveDetails(session,call) || session.sent || session.selection === null) return;
     if (session.selection !== 0) {
+      if(call.details)session.badField=true;
       if (!session.tried.includes(session.selection)) session.tried.push(session.selection);
       session.selection = null;
       save();
@@ -269,15 +299,27 @@
       return;
     }
 
+    if(call.details){
+      session.filed ??= [];
+      session.filed.push(call.details[session.filed.length].values[0]);
+      if(session.filed.length<call.details.length){
+        session.selection=null;
+        session.tried=[];
+        save();
+        render();
+        byId("choices").querySelector("button")?.focus({preventScroll:true});
+        return;
+      }
+    }
     session.sent = true;
-    const independent = !session.hinted && session.asked.length === 1 && !session.tried.length;
+    const independent = !session.hinted && session.asked.length === (call.details?.length ?? 1) && !session.tried.length && !session.badField;
     if (!session.review) {
       state.completed[session.id] = true;
-      if (!independent) state.pending[session.id] = Object.keys(state.completed).length + 2;
+      if (!independent) state.pending[session.id] = Object.keys(state.completed).length + (call.details ? 0 : 2);
     } else if (independent) {
       delete state.pending[session.id];
     } else {
-      state.pending[session.id] = Object.keys(state.completed).length + 2;
+      state.pending[session.id] = Object.keys(state.completed).length + (call.details ? 0 : 2);
     }
     save();
     render();

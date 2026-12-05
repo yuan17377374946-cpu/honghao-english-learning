@@ -204,3 +204,14 @@ textarea { display: block; width: 100%; min-height: 135px; resize: vertical; fie
 .word-quiz h3 { margin: 0 0 6px; }
 .word-options { display: flex; flex-wrap: wrap; gap: 5px; }
 .word-result { margin-top: 6px; color: #645268; font-size: 14px; font-weight: 750; }
+
+.pickup-direction { font-size: clamp(1rem, 3vw, 1.35rem); line-height: 1.5; }
+.pickup-frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.pickup-frame { min-width: 0; min-height: 44px; padding: .35rem; }
+.pickup-frame .frame-art { display: block; width: 100%; aspect-ratio: 1.48; }
+.pickup-frame[aria-pressed="true"] { outline: 3px solid #6650a2; }
+.pickup-frame.is-spliced { box-shadow: 0 0 0 3px #25795b inset; }
+#pickup-status[data-state="wrong"] { color: #922c3d; }
+#pickup-status[data-state="good"] { color: #21613c; }
+.pickup-tools { display: flex; flex-wrap: wrap; gap: .55rem; }
+.pickup-tools button { min-height: 44px; }
