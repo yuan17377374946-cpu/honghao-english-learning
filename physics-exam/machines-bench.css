@@ -1,0 +1,9 @@
+.machines-bench .measurement-scene > svg { display: block; width: 100%; height: auto; aspect-ratio: auto; }
+.machines-bench .measurement-scene svg text { font-family: inherit; font-weight: 680; }
+.machines-controls { display: grid; gap: 8px; }
+.machines-controls > button { width: 100%; }
+.machines-controls > button:disabled { opacity: .72; }
+.machines-status { min-height: 2em; font-size: .93rem; }
+.rider-handle { cursor: ew-resize; }
+[data-machines-lab="38"] .measurement-scene svg { touch-action: pan-y; }
+.rider-handle, .rider-handle * { touch-action: none; }

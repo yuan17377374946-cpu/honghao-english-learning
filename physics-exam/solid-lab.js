@@ -473,7 +473,7 @@
     }
   }
 
-  function lever(bench, { t, nl, nr, left, right, net }) {
+  function lever(bench, { t, nl, nr, left, right, net, trim }) {
     const pivot = [0, 124, 0];
     const angle = -Math.sign(net) * .25 * t;
     const bar = zBasis(angle);
@@ -498,6 +498,11 @@
     }
     bench.box(at([-214, 0, 0]), [8, 13, 23], iron, bar);
     bench.box(at([214, 0, 0]), [8, 13, 23], iron, bar);
+    if (trim !== undefined) {
+      const screw = combine(bar, across);
+      bench.rod(at([184, 0, 0]), at([217, 0, 0]), 4, iron);
+      bench.disk(at([199 + 3 * trim, 0, 0]), 18, 13, brass, screw);
+    }
     bench.rod([0, 124, -34], [0, 124, 33], 12, iron);
     bench.disk([0, 124, 33], 15, 5, brass, faceAxis);
     for (const [position, n] of [[-left, nl], [right, nr]]) {
@@ -524,7 +529,7 @@
     bench.disk([x, y, 0], 13, 26, brass, faceAxis);
   }
 
-  function pulley(bench, { t, moving, load, height }) {
+  function pulley(bench, { t, moving, load, height, showReading = true }) {
     const x = -125, radius = 24, d = height * 2.2 * t;
     const y = moving ? 106 + d : 188;
     const start = moving ? 134 : 162;
@@ -567,7 +572,7 @@
     bench.line(ax, tip, ax - 4, tip + (moving ? 6 : -6), palette.cyan);
     bench.line(ax, tip, ax + 4, tip + (moving ? 6 : -6), palette.cyan);
     bench.text(591, 70, moving ? '动滑轮 · 两段绳承重' : '定滑轮 · 一段绳承重', 19);
-    bench.text(591, 113, `物重 ${load} N　/　拉力 ${load / (moving ? 2 : 1)} N`, 17, palette.gold);
+    bench.text(591, 113, `物重 ${load} N　/　${showReading ? "拉力 "+load / (moving ? 2 : 1)+" N" : "拉力待测"}`, 17, palette.gold);
     bench.text(591, 150, `重物上升 ${Math.round(height * t)} cm`, 16);
     bench.text(591, 185, `绳端移动 ${Math.round(height * t * (moving ? 2 : 1))} cm`, 16, palette.cyan);
   }
