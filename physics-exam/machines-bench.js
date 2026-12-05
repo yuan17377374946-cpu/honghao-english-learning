@@ -127,18 +127,18 @@ function createScene(scene,kind,description){
     stage.setAttribute("viewBox","0 0 780 306");
     stage.setAttribute("role","img");
     stage.setAttribute("aria-label",description);
-    stage.hidden=true;
+    stage.setAttribute("hidden","");
     scene.append(stage);
     import("./solid-lab.js?v=6").then(()=>{
-      stage.hidden=false;
+      stage.removeAttribute("hidden");
       solid=window.solidLab.mount(stage,kind,()=>{
         solid=null;
-        stage.hidden=true;
+        stage.setAttribute("hidden","");
         latest?.();
       });
-      stage.hidden=!solid;
+      stage.toggleAttribute("hidden",!solid);
       latest?.();
-    }).catch(()=>{solid=null;stage.hidden=true;latest?.();});
+    }).catch(()=>{solid=null;stage.setAttribute("hidden","");latest?.();});
   }
   return (data,picture)=>{
     latest=()=>{
