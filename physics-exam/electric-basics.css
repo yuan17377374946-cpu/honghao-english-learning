@@ -1,0 +1,17 @@
+.electric-bench .measurement-scene > svg { display: block; width: 100%; height: auto; aspect-ratio: auto; }
+.electric-bench .measurement-scene svg text { font-family: inherit; font-weight: 680; }
+.electric-controls { display: grid; gap: 8px; }
+.electric-controls > button { width: 100%; }
+.electric-controls > button:disabled { opacity: .72; }
+.electric-status { min-height: 2em; font-size: .93rem; }
+.circuit-photo { position: relative; aspect-ratio: 600 / 390; background: #dfded2; }
+.circuit-photo img { display: block; width: 100%; height: auto; }
+.circuit-photo > svg { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; max-height: none; pointer-events: none; }
+.circuit-tag { position: absolute; transform: translate(-50%,-50%); border-radius: 5px; padding: 3px 6px; line-height: 1.22; font-size: clamp(10px,1.25vw,16px); font-weight: 740; color: #362e23; background: #fff8eae8; white-space: nowrap; pointer-events: none; }
+.circuit-positive, .circuit-negative { color: white; }
+.circuit-positive { background: #953721; }
+.circuit-negative { background: #243f4b; }
+.circuit-hit { position: absolute; z-index: 1; min-height: 44px; margin: 0; border: 0; background: transparent; }
+.circuit-hit:hover { background: #a0f6ea23; }
+.circuit-hit:focus-visible { outline: 3px solid #0375a7; outline-offset: -3px; }
+.circuit-glow { position: absolute; left: 75%; top: 21.5%; width: 19%; aspect-ratio: 1; transform: translate(-50%,-50%); pointer-events: none; background: radial-gradient(ellipse, #ffffdbee 0%, #ffe890c7 14%, #ffcb4e87 29%, #ffbf4430 48%, transparent 71%); }
